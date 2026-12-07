@@ -512,6 +512,16 @@ void CameraService::addStates(const std::string& cameraId) {
                 conflicting, deviceKind, physicalCameraIds));
     }
 
+    // The provider may register after this service starts (a slow HAL init
+    // enumerates its devices late). Its devices are added before
+    // findFlashUnits() runs again, so the flash unit map may not contain
+    // this camera yet. Re-enumerate once, or the torch status stays unknown
+    // to all clients and the flashlight tile stays disabled until the camera
+    // app is used.
+    if (!mFlashlight->hasFlashUnit(cameraId)) {
+        mFlashlight->findFlashUnits();
+    }
+
     if (mFlashlight->hasFlashUnit(cameraId)) {
         Mutex::Autolock al(mTorchStatusMutex);
         mTorchStatusMap.add(cameraId, TorchModeStatus::AVAILABLE_OFF);
