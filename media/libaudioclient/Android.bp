@@ -580,6 +580,7 @@ aidl_interface {
     unstable: true,
     local_include_dir: "aidl",
     host_supported: true,
+    vendor_available: true,
     srcs: [
         "aidl/android/media/INativeSpatializerCallback.aidl",
         "aidl/android/media/ISpatializer.aidl",
